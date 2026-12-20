@@ -1,0 +1,124 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>算命学（さんめいがく） 宿命表</title>
+<style>
+:root{--bg:#fff6f8;--card:#fff;--tx:#3a2d31;--mu:#8a7a80;--ac:#d96a8a;--bd:#f1d9df;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#1d1619;--card:#2a2024;--tx:#f3e8eb;--mu:#b9a5ab;--ac:#f08aa8;--bd:#44343a;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#1d1619;--card:#2a2024;--tx:#f3e8eb;--mu:#b9a5ab;--ac:#f08aa8;--bd:#44343a;color-scheme:dark}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+body{margin:0;background:var(--bg);color:var(--tx);font:15px/1.6 "Hiragino Sans","Noto Sans JP",sans-serif}
+main{max-width:520px;margin:0 auto;padding:16px}
+h1{font-size:20px;margin:4px 0 12px;color:var(--ac)}
+h2{font-size:15px;margin:0 0 8px}
+.card{background:var(--card);border:1px solid var(--bd);border-radius:14px;padding:14px;margin-bottom:12px;overflow-x:auto}
+input,select,button{font:inherit;color:var(--tx);background:var(--bg);border:1px solid var(--bd);border-radius:8px;padding:8px}
+button{background:var(--ac);color:#fff;border:0;font-weight:700;padding:9px 18px}
+.row{display:flex;gap:8px;align-items:center;flex-wrap:wrap}
+.sel{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:10px}
+.sel label{font-size:12px;color:var(--mu);display:block}
+.sel select{width:100%}
+table{border-collapse:collapse;width:100%;text-align:center}
+th,td{border:1px solid var(--bd);padding:6px 4px;vertical-align:middle}
+th{font-size:12px;color:var(--mu);font-weight:400;white-space:nowrap}
+.c{display:inline-block;color:#fff;border-radius:8px;padding:2px 8px;font-size:22px;line-height:1.3}
+.c i{display:block;font-style:normal;font-size:10px;opacity:.9}
+.e0{background:#3a9a5b}.e1{background:#d9534f}.e2{background:#b8892b}.e3{background:#7d838c}.e4{background:#3b7dd8}
+.zg div{font-size:15px}.zg small{font-size:10px;color:var(--mu);margin-left:2px}
+.zg .on{font-weight:700;color:var(--ac)}
+.body{display:grid;grid-template-columns:1fr 1fr 1fr;grid-template-areas:". a f""b c d""g e h";gap:6px;text-align:center}
+.body div{border:1px solid var(--bd);border-radius:10px;padding:8px 2px}
+.body small{display:block;font-size:11px;color:var(--mu)}
+.body b{font-size:15px}
+.bar{display:flex;align-items:center;gap:8px;margin:4px 0;font-size:13px}
+.bar span:first-child{width:20px}
+.bar div{height:12px;border-radius:6px}
+.note{font-size:12px;color:var(--mu)}
+.st{display:flex;gap:10px;align-items:flex-start;border-top:1px solid var(--bd);padding:8px 0}.st:first-of-type{border:0}.st small{margin-left:8px;color:var(--mu)}.kw{color:var(--ac);font-weight:700;font-size:13px}.st ul{margin:2px 0 0;padding-left:18px}.lk th,.lk td{font-size:12px;padding:5px 2px}.cur td{background:var(--bd);font-weight:700}
+.disc{background:var(--bg);border:1px solid var(--bd);border-radius:10px;padding:10px;font-size:13px;margin:10px 0 0}
+rt{font-size:9px;color:var(--mu);font-weight:400}.c rt{color:#fff;opacity:.9}
+</style></head><body><main>
+<h1>算命学（さんめいがく） 宿命表</h1>
+<section class="card">
+<div class="row"><input type="date" id="dt" min="1901-01-01" max="2100-12-31"><button id="go">宿命表を作る</button></div>
+<div class="sel"><div><label>日柱</label><select id="sd"></select></div><div><label>月柱</label><select id="sm"></select></div><div><label>年柱</label><select id="sy"></select></div></div>
+<p class="note" style="margin:8px 0 0">生年月日から干支を自動計算します。干支は下の選択でも直接変更できます。</p>
+</section>
+<div id="out"></div>
+<p class="note">※節入りは日単位の近似計算です。節入り前後の生まれは時刻を確認してください。蔵干表・人体図の配置は流派により異なります。</p>
+<p class="note" style="text-align:center">© 親子宿命コーチ あゆみ／無断転載・無断利用禁止</p></main>
+<script>
+const G="甲乙丙丁戊己庚辛壬癸",Z="子丑寅卯辰巳午未申酉戌亥",E="木火土金水";
+const zE=[4,2,0,0,2,1,1,2,3,3,2,4];
+const ZG=[[["癸",30]],[["癸",9],["辛",3],["己",18]],[["戊",7],["丙",7],["甲",16]],[["乙",30]],[["乙",9],["癸",3],["戊",18]],[["戊",5],["庚",9],["丙",16]],[["己",19],["丁",11]],[["丁",9],["乙",3],["己",18]],[["戊",7],["壬",3],["庚",20]],[["辛",30]],[["辛",9],["丁",3],["戊",18]],[["戊",7],["甲",5],["壬",18]]];
+const ST=[["貫索","石門"],["鳳閣","調舒"],["禄存","司禄"],["車騎","牽牛"],["龍高","玉堂"]];
+const LS=[11,6,2,9,2,9,5,0,8,3];
+const MOT={"貫索星":"🌳","石門星":"🌿","鳳閣星":"☀️","調舒星":"🕯️","禄存星":"⛰️","司禄星":"🌾","車騎星":"🪨","牽牛星":"💎","龍高星":"🌊","玉堂星":"🏞️"};
+const face=s=>`<svg viewBox="0 0 64 64" width="56" height="56" style="flex:none"><polygon points="32,4 40,24 61,25 45,38 51,59 32,47 13,59 19,38 3,25 24,24" fill="#ffd45e" stroke="#f0b429" stroke-width="2" stroke-linejoin="round"/><circle cx="26" cy="31" r="2" fill="#5a4630"/><circle cx="38" cy="31" r="2" fill="#5a4630"/><circle cx="22" cy="37" r="3" fill="#ff9aa8" opacity=".7"/><circle cx="42" cy="37" r="3" fill="#ff9aa8" opacity=".7"/><path d="M28 38q4 4 8 0" fill="none" stroke="#5a4630" stroke-width="1.6" stroke-linecap="round"/>${s=="玉堂星"?'<path d="M38 8q4-4 8 0t8 0t8 0M38 15q4-4 8 0t8 0t8 0M38 22q4-4 8 0t8 0t8 0" fill="none" stroke="#4aa3e0" stroke-width="2.5" stroke-linecap="round"/>':`<text x="40" y="18" font-size="22">${MOT[s]}</text>`}</svg>`;
+const DESC={"貫索星":["職人","コツコツが得意","マイペース","積み重ね","自分の信念"],"石門星":["和合・協調","仲間との協調","コミュニケーション"],"鳳閣星":["ゆったりと生きる","のんびり自然体","グルメで大らか・楽しく"],"調舒星":["葛藤が成長のバネ","感性の豊かさ"],"禄存星":["医療・福祉","たくさんの人へ","分け隔てない","惜しみない愛情","愛情深い星"],"司禄星":["家庭・教育","家族や仲間を大切にする","コツコツ育み星"],"車騎星":["成果・結果を出す力","頑張り屋さん","素早い動き","負けず嫌い"],"牽牛星":["チームで働く","責任感・役割星","美男美女星"],"龍高星":["冒険家","ゼロイチ・変転変化","体験学習"],"玉堂星":["大切にしたいことを探求","物事の本質を探究","伝統や歴史","純粋"]};
+const JU=["天貴星","天恍星","天南星","天禄星","天将星","天堂星","天胡星","天極星","天庫星","天馳星","天報星","天印星"];
+const T20=[6.11,4.6295,6.3826,5.59,6.318,6.5,7.928,8.35,8.44,9.098,8.218,7.9];
+const T21=[5.4055,3.87,5.63,4.81,5.52,5.678,7.108,7.5,7.646,8.318,7.438,7.18];
+const RT={"貫索星":"かんさくせい","石門星":"せきもんせい","鳳閣星":"ほうかくせい","調舒星":"ちょうじょせい","禄存星":"ろくぞんせい","司禄星":"しろくせい","車騎星":"しゃきせい","牽牛星":"けんぎゅうせい","龍高星":"りゅうこうせい","玉堂星":"ぎょくどうせい","天報星":"てんぽうせい","天印星":"てんいんせい","天貴星":"てんきせい","天恍星":"てんこうせい","天南星":"てんなんせい","天禄星":"てんろくせい","天将星":"てんしょうせい","天堂星":"てんどうせい","天胡星":"てんこせい","天極星":"てんきょくせい","天庫星":"てんくらせい","天馳星":"てんそうせい"};
+const KR=["こうぼく","おつぼく","へいか","ていか","ぼど","きど","こうきん","しんきん","じんすい","きすい"];
+const rb=s=>RT[s]?`<ruby>${s}<rt>${RT[s]}</rt></ruby>`:s;
+const $=i=>document.getElementById(i),P=i=>G[i%10]+Z[i%12];
+const TD=(y,m)=>{const b=y>2000?2000:1900,n=y-b;return Math.floor(n*.2422+(y>2000?T21:T20)[m-1])-Math.floor((m<3?n-1:n)/4)};
+const U=(y,m,d)=>Date.UTC(y,m-1,d)/864e5;
+const idx=(s,b)=>{for(let i=s;i<60;i+=10)if(i%12==b)return i};
+function calc(y,m,d){
+ let sy=y,sm=m;if(d<TD(y,m)){sm=m-1;if(sm<1){sm=12;sy=y-1}}
+ const br=sm%12,yr=(m<2||(m==2&&d<TD(y,2)))?y-1:y,yi=((yr-4)%60+60)%60;
+ const first=((yi%10%5)*2+2)%10,ms=(first+(br-2+12)%12)%10;
+ const di=(10+Math.round(U(y,m,d)-U(1900,1,1)))%60;
+ const nm=sm%12+1,ny=sm==12?sy+1:sy;
+ return{y:yi,m:idx(ms,br),d:di,n:Math.round(U(y,m,d)-U(sy,sm,TD(sy,sm)))+1,fw:Math.round(U(ny,nm,TD(ny,nm))-U(y,m,d)),bw:Math.round(U(y,m,d)-U(sy,sm,TD(sy,sm)))};
+}
+for(const k of["y","m","d"]){$("s"+k).innerHTML=Array.from({length:60},(_,i)=>`<option value="${i}">${P(i)}</option>`).join("");$("s"+k).onchange=draw}
+let dn=null,BD=null;
+$("go").onclick=()=>{const v=$("dt").value;if(!v)return;const[y,m,d]=v.split("-").map(Number),r=calc(y,m,d);$("sy").value=r.y;$("sm").value=r.m;$("sd").value=r.d;dn=r.n;draw()};
+const chip=(t,e,yy)=>`<span class="c e${e}">${t}<i>${E[e]}・${yy?"陽":"陰"}</i></span>`;
+function draw(){
+ const p=["sy","sm","sd"].map(k=>+$(k).value),ds=p[2]%10;
+ const zg=p.map(i=>ZG[i%12]);
+ const pi=(it,n)=>{if(n==null)return it.length-1;let a=0;for(let j=0;j<it.length;j++){a+=it[j][1];if(n-1<=a)return j}return it.length-1};
+ const ci=zg.map(it=>pi(it,dn));
+ const hon=zg.map((it,k)=>G.indexOf(it[ci[k]][0]));
+ const star=o=>ST[((o>>1)-(ds>>1)+5)%5][o%2==ds%2?0:1]+"星";
+ const stage=b=>JU[ds%2==0?(b-LS[ds]+12)%12:(LS[ds]-b+12)%12];
+ const row=(h,f)=>`<tr><th>${h}</th>${[2,1,0].map(k=>`<td>${f(p[k],k)}</td>`).join("")}</tr>`;
+ const lb=n=>n==3?["初元","中元","本元"]:n==2?["中元","本元"]:["本元"];
+ const cnt=[0,0,0,0,0];
+ p.forEach((v,k)=>{cnt[v%10>>1]++;cnt[zE[v%12]]++;cnt[hon[k]>>1]++});
+ const pos=[["頭",p[0]%10],["右手",hon[2]],["胸",hon[1]],["左手",hon[0]],["腹",p[1]%10]],gm={};
+ pos.forEach(([n,o])=>{const s=star(o);(gm[s]=gm[s]||[]).push(n)});
+ const mx=Math.max(...cnt),col=["#3a9a5b","#d9534f","#b8892b","#7d838c","#3b7dd8"];
+ const g=Math.floor(p[2]/10),f=10-2*g,hit=[0,1].filter(k=>[f,f+1].includes(p[k]%12)).map(k=>["年","月"][k]+"支");
+ $("out").innerHTML=`
+<section class="card"><h2>宿命表</h2><table>
+<tr><th></th><th>日柱</th><th>月柱</th><th>年柱</th></tr>
+${row("天干",v=>chip(`<ruby>${G[v%10]}<rt>${KR[v%10]}</rt></ruby>`,v%10>>1,v%2==0))}
+${row("十大主星<br>（天干）",(v,k)=>k==2?'<small style="color:var(--mu)">日干＝自分の心</small>':'<b>'+rb(star(v%10))+'</b>')}
+${row("地支",v=>chip(Z[v%12],zE[v%12],v%2==0))}
+${row("蔵干",(v,k)=>`<div class="zg">${zg[k].map(([s],j)=>`<div class="${j==ci[k]&&(k!=1||dn!=null||true)?"on":""}">${s}<small>${lb(zg[k].length)[j]}</small></div>`).join("")}</div>`)}
+${row("十大主星<br>（蔵干）",(v,k)=>'<b>'+rb(star(hon[k]))+'</b>')}
+${row("十二大従星",(v,k)=>`${rb(stage(v%12))}<small style="display:block;color:var(--mu)">${["初年","中年","晩年"][k]}期</small>`)}
+</table>
+${dn!=null?`<p class="note" style="margin:8px 0 0">蔵干は節入りから${dn}日目で判定（太字）</p>`:""}</section>
+<section class="card"><h2>人体星図</h2><div class="body">
+<div style="grid-area:a"><small>頭（北）</small><b>${rb(star(p[0]%10))}</b></div>
+<div style="grid-area:b"><small>右手（西）</small><b>${rb(star(hon[2]))}</b></div>
+<div style="grid-area:c"><small>胸（中央）</small><b>${rb(star(hon[1]))}</b></div>
+<div style="grid-area:d"><small>左手（東）</small><b>${rb(star(hon[0]))}</b></div>
+<div style="grid-area:e"><small>腹（南）</small><b>${rb(star(p[1]%10))}</b></div>
+<div style="grid-area:f"><small>左肩（初年）</small><b>${rb(stage(p[0]%12))}</b></div>
+<div style="grid-area:g"><small>右足（晩年）</small><b>${rb(stage(p[2]%12))}</b></div>
+<div style="grid-area:h"><small>左足（中年）</small><b>${rb(stage(p[1]%12))}</b></div></div></section>
+<section class="card"><h2>十大主星の解説</h2>${Object.keys(gm).map(s=>{const d=DESC[s];return `<div class="st">${face(s)}<div><b>${rb(s)}</b><small>${gm[s].join("・")}</small><div class="kw">${d[0]}</div><ul>${d.slice(1).map(x=>`<li>${x}</li>`).join("")}</ul></div></div>`}).join("")}
+<p class="disc">これが個人の特性や資質を表す全てではありません。一人一人の捉え方や意識を向けることで、望夢未来へ活かして行くことのできる指針、羅針盤のようなものです。</p></section>
+<section class="card"><h2>五行バランス</h2>
+${cnt.map((c,i)=>`<div class="bar"><span>${E[i]}</span><div style="width:${c/mx*100*.7}%;min-width:4px;background:${col[i]}"></div><span>${c}</span></div>`).join("")}
+<p class="note" style="margin:6px 0 0">天干・地支・蔵干（太字）の9つで集計</p></section>
+<section class="card"><h2>天中殺</h2>${Z[f]}${Z[f+1]}天中殺${hit.length?`（${hit.join("・")}に該当）`:"（年支・月支には該当なし）"}</section>`;
+}
+</script></body></html>
